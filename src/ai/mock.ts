@@ -33,6 +33,8 @@ export class MockNarrator implements Narrator {
       openingLocation: 'מרדוף',
       firstQuest: 'לגלות מאיפה מגיע צליל הפעמון',
       heroLookEn: 'young traveler with a green cloak',
+      magicLocal: 'ההד של העיר הטבועה מתעורר רק כשהפעמון מצלצל',
+      clues: ['דגים שוחים נגד הזרם ליד המזח', 'חריטה של פעמון על סירה ישנה', 'שיר ערש שילדי הכפר שרים'],
     };
   }
 

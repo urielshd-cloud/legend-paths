@@ -8,6 +8,7 @@ import type { Choice, GameState, LogEntry } from '../engine/types';
 import { ATTR_NAMES, ATTRS, DIFFICULTY_NAMES } from '../engine/types';
 import { chooseLevelUp, combatFree, combatTurn, takeChoice, takeFreeAction, useOutside } from '../game/controller';
 import { Bar, DiceChip, Modal, Section, Spinner } from './parts';
+import { CLASS_SOURCE, MAGIC_NAME, MAGIC_RULES } from '../engine/magic';
 
 type Act = (fn: (s: GameState) => Promise<GameState> | GameState) => Promise<void>;
 
@@ -518,6 +519,21 @@ function Sheet({
                 </li>
               ))}
               {g.world.npcs.length === 0 && <li className="text-parch-300">אין עדיין</li>}
+            </ul>
+          </Section>
+          <Section title={`חוקי הקסם (${MAGIC_NAME})`}>
+            <p className="text-xs text-parch-300 mb-2">{CLASS_SOURCE[g.hero.classId]}</p>
+            <ul className="text-sm space-y-2">
+              {MAGIC_RULES.map((r) => (
+                <li key={r.title}>
+                  <span className="font-semibold text-ember-300">{r.title}:</span> <span className="text-parch-200">{r.text}</span>
+                </li>
+              ))}
+              {g.bible.magicLocal && (
+                <li>
+                  <span className="font-semibold text-ember-300">באזור הזה:</span> <span className="text-parch-200">{g.bible.magicLocal}</span>
+                </li>
+              )}
             </ul>
           </Section>
           <Section title="מקומות">

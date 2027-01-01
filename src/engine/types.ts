@@ -77,6 +77,10 @@ export interface Bible {
   openingLocation: string;
   firstQuest: string;
   heroLookEn: string;
+  /** חוק קסם מקומי שקשור לסוד של ההרפתקה */
+  magicLocal?: string;
+  /** רמזים שנשתלים מוקדם ומתחברים לתפנית בשיא */
+  clues?: string[];
 }
 
 export type NpcStatus = 'alive' | 'dead' | 'missing' | 'captured';

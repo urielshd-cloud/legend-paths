@@ -66,6 +66,8 @@ export function normalizeBible(raw: any): Bible {
     openingLocation: str(raw.opening_location, 60) || 'פונדק בצומת דרכים',
     firstQuest: str(raw.first_quest, 160),
     heroLookEn: str(raw.hero_look_en, 200),
+    magicLocal: str(raw.magic_local, 240),
+    clues: (Array.isArray(raw.clues) ? raw.clues : []).slice(0, 4).map((c: unknown) => str(c, 200)).filter(Boolean),
   };
 }
 

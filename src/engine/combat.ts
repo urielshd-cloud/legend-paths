@@ -131,6 +131,10 @@ export function resolveRound(heroIn: Character, combatIn: CombatState, action: C
       if (!def || !owned) throw new Error('כוח לא מוכר');
       if (hero.energy < def.cost) throw new Error('אין מספיק אנרגיה');
       hero.energy -= def.cost;
+      if (hero.energy <= 0) {
+        hero.hp = Math.max(1, hero.hp - 2);
+        facts.push('התרוקנת עד הסוף: קהות הד, איבדת 2 חיים');
+      }
       const r2 = owned.rank === 2;
       const a = hero.attrs[def.attr];
       facts.push(`השתמשת בכוח "${def.name}"`);

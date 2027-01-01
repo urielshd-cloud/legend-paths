@@ -4,6 +4,7 @@ import { currentAct, canComplete } from '../engine/rules';
 import type { Character, CheckResult, GameState } from '../engine/types';
 import { ATTR_NAMES, OUTCOME_NAMES } from '../engine/types';
 import { TONE_GUIDE, styleBlock, type Tone } from './style';
+import { CLASS_SOURCE, magicBlock } from '../engine/magic';
 
 export type HeroGender = 'm' | 'f';
 
@@ -29,7 +30,15 @@ ${WORLD_RULES}
 - אפשר להציע בחירה שמשתמשת בכוח של הדמות (שדה power עם המזהה שלו) כשזה מתאים לסצנה.
 - שינויים במצב (changes): רק מה שקרה בפועל בסצנה. נזק רק כשהבדיקה נכשלה או הצליחה במחיר. חפצים חדשים רק כשהדמות באמת מצאה או קיבלה אותם. kind של חפץ: weapon, armor, healing (שיקוי ריפוי), tonic (משקה אנרגיה), bomb (חפץ שזורקים בקרב), key (מפתח או חפץ עלילתי), treasure, misc.
 - קרב: כשהסצנה מובילה לעימות אלים, כתוב את הרגע שלפני ומלא את combat (שם קצר בעברית, תיאור, tier, style). tier: minion (חלש), standard (רגיל), elite (מסוכן, רק במערכה 2 ומעלה), boss (רק בשיא). style: brute, agile, caster, beast. אל תתחיל קרב בכל תור: גם חידות, שיחות, התגנבות ומסחר הם הרפתקה.
-- memory: שורה אחת, עד 20 מילים, שמסכמת מה קרה בתור הזה ומה השתנה.
+- memory: שורה אחת, עד 20 מילים, שמסכמת מה קרה בתור הזה ומה השתנה. כשנשתל רמז, כתוב בה "רמז:" ואת הרמז.
+
+אומנות הסיפור:
+- פרוזה ברורה וקריאה: הקורא תמיד מבין מה קורה, איפה ולמה. הפליאה באה מהרעיונות ומהעולם, לא ממילים גבוהות.
+- לכל דמות מרכזית יש מניע ברור שאפשר להבין, והיא משתנה לאורך ההרפתקה בעקבות מה שקורה ומה שהגיבור עושה. גם הגיבור מתפתח: פחד שמתגבר עליו, שאלה שמקבלת תשובה.
+- שתול את הרמזים מתנ"ך ההרפתקה מוקדם, בטבעיות, כפרט קטן בתוך סצנה, בלי להדגיש אותם. בשיא, כל הרמזים וההחלטות של השחקן מתחברים יחד לתפנית גדולה שנראית מפתיעה אבל הייתה שם כל הזמן, וכל מה שהשחקן עשה משפיע על הסיום.
+- מערכה 3 מאיצה: חוטים פתוחים נסגרים, סודות מתגלים בזה אחר זה, והשיא מגיע כמו מפולת.
+
+${magicBlock()}
 
 ${styleBlock(tone)}`;
 }
@@ -156,13 +165,21 @@ export const BIBLE_SCHEMA = {
     opening_location: { type: 'STRING' },
     first_quest: { type: 'STRING' },
     hero_look_en: { type: 'STRING' },
+    magic_local: { type: 'STRING' },
+    clues: { type: 'ARRAY', items: { type: 'STRING' } },
   },
-  required: ['title', 'region', 'premise', 'secret', 'beats', 'npcs', 'places', 'opening_location', 'first_quest'],
+  required: ['title', 'region', 'premise', 'secret', 'beats', 'npcs', 'places', 'opening_location', 'first_quest', 'clues', 'magic_local'],
 };
 
 export const BIBLE_SYSTEM = `אתה כותב תסריטים למשחקי תפקידים. אתה בונה "תנ"ך" להרפתקה קצרה אחת (ערב או שניים של משחק, בערך 40 תורות).
 ${WORLD_RULES}
-ההרפתקה צריכה עלילה עם היגיון תסריטי: מטרה ברורה, סוד גדול שמתגלה בהדרגה, תפנית באמצע, שיא וסיום. הכל בעברית, חוץ מ-hero_look_en.`;
+ההרפתקה צריכה עלילה עם היגיון תסריטי: מטרה ברורה, סוד גדול שמתגלה בהדרגה, תפנית באמצע, שיא וסיום. הכל בעברית, חוץ מ-hero_look_en.
+עקרונות:
+- סוד שמשנה את המשמעות של מה שהשחקן ראה, ושאפשר היה לנחש מהרמזים.
+- לכל דמות מניע ברור, ולפחות דמות אחת שמשתנה משמעותית (בן ברית שבוגד מסיבה מובנת, אויב שמתגלה כקורבן).
+- הקסם בעולם פועל לפי חוקים קבועים עם מחיר ומגבלות, והשיא צריך להיפתר בשימוש חכם בחוקים, לא בכוח בלבד.
+
+${magicBlock()}`;
 
 export function biblePrompt(hero: Character, theme: string, chronicle: string[]): string {
   const cls = classById(hero.classId);
@@ -176,7 +193,10 @@ ${chronicle.length ? `הרפתקאות קודמות באותו עולם (לשמ�
 - npcs: 3 עד 5 דמויות עם שם מקורי, תפקיד ומה הן רוצות.
 - places: 3 עד 5 מקומות.
 - opening_location: המקום שבו ההרפתקה נפתחת. first_quest: המשימה הראשונה, בקצרה.
-- hero_look_en: תיאור קצר באנגלית של מראה הגיבור (לתמונות בעתיד).`;
+- hero_look_en: תיאור קצר באנגלית של מראה הגיבור (לתמונות בעתיד).
+- magic_local: חוק או תופעה מקומית אחת של התהודה באזור הזה, שקשורה לסוד ושהשחקן יוכל לנצל בשיא (למשל "ההד של העיר הטבועה מתעורר רק כשהפעמון מצלצל").
+- clues: 3 רמזים קטנים שיישתלו במערכות 1 ו-2 ויתחברו לסוד בשיא. כל רמז הוא פרט מוחשי שנראה תמים.
+מקצוע הגיבור ביחס לקסם: ${CLASS_SOURCE[hero.classId] ?? ''}`;
 }
 
 function checkLine(c: CheckResult): string {
@@ -221,6 +241,7 @@ export function turnPrompt(s: GameState, input: TurnInput): string {
 כותרת: ${b.title}. אזור: ${b.region}. טון: ${b.tone}.
 רקע: ${b.premise}
 הסוד הגדול (לא לחשוף לפני הזמן): ${b.secret}
+${b.magicLocal ? `חוק קסם מקומי: ${b.magicLocal}\n` : ''}${b.clues?.length ? `רמזים לשתילה: ${b.clues.map((c, i) => `${i + 1}. ${c}`).join(' ')}` : ''}
 דמויות מרכזיות: ${b.npcs.map((n) => `${n.name}: ${n.role}, רוצה ${n.want}`).join('; ')}
 מקומות: ${b.places.map((p) => `${p.name}: ${p.desc}`).join('; ')}
 נקודות המפתח: ${b.beats.map((x, i) => `${i + 1}. (מערכה ${x.act}) ${x.text}${i < s.story.beatIndex ? ' [הושגה]' : ''}`).join(' ')}
@@ -230,6 +251,8 @@ export function turnPrompt(s: GameState, input: TurnInput): string {
 ${next ? `נקודת המפתח הבאה: ${next.text}. אם הסצנה הזו מגיעה אליה, סמן beat_reached=true.` : ''}
 ${isLastBeat ? 'זו נקודת המפתח האחרונה: כשהשיא נפתר, כתוב סיום מספק וסמן adventure_complete=true.' : 'אל תסמן adventure_complete.'}
 ${push}
+${act < 3 && b.clues?.length ? 'אם זה מתאים לסצנה ורמז עוד לא נשתל (ראה שורות "רמז:" בזיכרון), שתול אחד בעדינות.' : ''}
+${act === 3 && b.clues?.length ? 'מערכה 3: חבר את הרמזים שנשתלו ואת ההחלטות של השחקן לתפנית ולשיא.' : ''}
 
 === העולם ===
 מיקום נוכחי: ${w.location}. מקומות ידועים: ${w.places.join(', ')}.
@@ -283,7 +306,8 @@ export function interpretPrompt(s: GameState, text: string, inCombat: boolean): 
   return `${base}
 זה קרב נגד ${en.name} (${en.description}). הוא כרגע: ${en.intent.label}.
 - effect: damage (פגיעה באויב), stun (לעצור אותו לסבב), defend (מחסה והגנה), escape (בריחה), weaken (להחליש אותו), advantage (להכין יתרון להתקפה הבאה).
-- bonus: 0 עד 3, על שימוש חכם ויצירתי בסביבה (להפיל נברשת, לחול בעיניים). 0 לפעולה רגילה.`;
+- bonus: 0 עד 3, על שימוש חכם ויצירתי בסביבה או בחוקי הקסם (להפיל נברשת, לכבות את האש שמזינה כישוף של האויב, לעמוד מאחורי מים זורמים). 0 לפעולה רגילה.
+חוקי הקסם: אין יצירה מכלום, מגע או קו ראייה, מים זורמים וברזל קר משבשים את ההד.`;
 }
 
 export function combatNarrationPrompt(s: GameState, facts: string[], actionText: string, tone: Tone = 'epic'): string {

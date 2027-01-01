@@ -95,6 +95,14 @@ export function applyTurn(stateIn: GameState, t: NarratorTurn, p: PendingAction)
   return s;
 }
 
+/** חוק הקסם: מי שמתרוקן מאנרגיה עד הסוף מאבד 2 חיים */
+function echoDullness(s: GameState) {
+  if (s.hero.energy <= 0) {
+    s.hero = { ...s.hero, hp: Math.max(1, s.hero.hp - 2) };
+    log(s, 'reward', 'התרוקנת עד הסוף: קהות הד, איבדת 2 חיים');
+  }
+}
+
 function needsRoll(s: GameState, attr?: string): boolean {
   return !!attr && attr !== 'none' && !!s;
 }
@@ -117,6 +125,7 @@ export async function takeChoice(ctl: Ctl, stateIn: GameState, index: number): P
         bonus = 3;
         extra = `השחקן משתמש בכוח "${pw.name}" (עלה ${pw.cost} אנרגיה).`;
         log(s, 'reward', `השתמשת ב"${pw.name}" (${pw.cost} אנרגיה)`);
+        echoDullness(s);
       }
     }
     chk = check(rng, ch.attr!, s.hero.attrs[ch.attr!], DIFFICULTY_DC[ch.difficulty ?? 'normal'], bonus);
@@ -152,6 +161,7 @@ export async function takeFreeAction(ctl: Ctl, stateIn: GameState, text: string)
         bonus = 3;
         extra = `השחקן משתמש בכוח "${pw.name}".`;
         log(s, 'reward', `השתמשת ב"${pw.name}" (${pw.cost} אנרגיה)`);
+        echoDullness(s);
       } else extra = `השחקן ניסה להשתמש בכוח "${pw.name}" אבל אין לו מספיק אנרגיה.`;
     }
     chk = check(rng, it.attr, s.hero.attrs[it.attr], DIFFICULTY_DC[it.difficulty], bonus);
@@ -289,6 +299,7 @@ export function useOutside(stateIn: GameState, what: { itemId?: string; powerId?
     s.hero = clampHero({ ...s.hero, energy: s.hero.energy - pw.cost, hp: s.hero.hp + healAmount(s.hero, 'power', pw.id) });
     const msg = `${pw.name}: +${s.hero.hp - before} חיים`;
     log(s, 'reward', msg);
+    echoDullness(s);
     return { state: s, message: msg };
   }
   return { state: stateIn, message: '' };

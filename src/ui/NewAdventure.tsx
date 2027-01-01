@@ -6,6 +6,7 @@ import { ATTR_NAMES, ATTRS } from '../engine/types';
 import { SLOT_COUNT, loadSlot } from '../store/storage';
 import { Spinner } from './parts';
 import { TONE_DESC, TONE_NAMES, type Tone } from '../ai/style';
+import { CLASS_SOURCE } from '../engine/magic';
 
 const NAMES = {
   m: ['אלדור', 'רוֹעֵם', 'טַל', 'אָרִין', 'נִיר', 'קֵדֶם', 'יָרוֹן', 'שַׁחַר'],
@@ -90,8 +91,9 @@ export function NewAdventure(props: {
                 </span>
               ))}
             </div>
+            {c.id === classId && <p className="mt-2 text-xs text-parch-300">{CLASS_SOURCE[c.id]}</p>}
             {c.id === classId && (
-              <ul className="mt-3 text-sm space-y-1 text-parch-200">
+              <ul className="mt-2 text-sm space-y-1 text-parch-200">
                 {c.startPowers.map((p) => (
                   <li key={p}>
                     <span className="text-ember-300 font-semibold">{POWERS[p].name}:</span> {POWERS[p].desc}
