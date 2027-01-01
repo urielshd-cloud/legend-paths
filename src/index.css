@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-ink-900 text-parch-100 font-ui antialiased;
+  background-image: radial-gradient(1200px 600px at 50% -10%, rgba(238, 169, 79, 0.08), transparent 60%),
+    radial-gradient(800px 500px at 100% 100%, rgba(85, 144, 207, 0.06), transparent 60%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none; }
+  .btn-primary { @apply btn bg-ember-500 text-ink-900 hover:bg-ember-400 shadow-lg shadow-ember-600/20; }
+  .btn-ghost { @apply btn bg-ink-700 text-parch-100 hover:bg-ink-600 border border-ink-500/60; }
+  .btn-danger { @apply btn bg-blood-500/20 text-blood-400 border border-blood-500/40; }
+  .card { @apply rounded-2xl bg-ink-800/90 border border-ink-600/70 shadow-xl shadow-black/30; }
+  .input { @apply w-full rounded-xl bg-ink-900 border border-ink-500 px-3 py-3 text-parch-50 placeholder:text-parch-300/40 focus:outline-none focus:border-ember-400; }
+  .label { @apply block text-sm text-parch-200 mb-1.5 font-semibold; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold; }
+  .story { @apply font-story text-parch-50 leading-[1.85]; }
+}
+
+.bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 999px; transition: width 400ms ease; }
+.fade-in { animation: fadeIn 450ms ease both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.shake { animation: shake 380ms ease; }
+@keyframes shake { 0%,100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.dots::after { content: '…'; animation: dots 1.2s steps(3) infinite; }
+.safe-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+bdi { unicode-bidi: isolate; }
